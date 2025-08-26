@@ -69,9 +69,9 @@ public class WebSecurityConfig {
 	                                .count() > 0)
 	                        .map(AuthorizationDecision::new)
 	                )*/
-				.pathMatchers("/platos/**").authenticated()
+				.pathMatchers("/platos/**").permitAll()
 				.pathMatchers("/clientes/**").authenticated()
-				.pathMatchers("/facturas/**").authenticated()
+				.pathMatchers("/facturas/**").permitAll()
 				.pathMatchers("/backpressure/**").permitAll()
 				.pathMatchers("/usuarios/**").authenticated()
 				.pathMatchers("/menus/**").authenticated()

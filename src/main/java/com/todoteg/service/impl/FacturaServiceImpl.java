@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -88,6 +89,12 @@ public class FacturaServiceImpl extends CRUDImpl<Factura, String> implements IFa
 					}
 					return new byte[0];
 				});
+	}
+
+	@Override
+	public Flux<Factura> BuscarPorCliente(ObjectId id) {
+		// TODO Auto-generated method stub
+		return repo.findByCliente_Id(id);
 	}
 
 

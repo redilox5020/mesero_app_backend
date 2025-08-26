@@ -1,6 +1,8 @@
 package com.todoteg.validator;
 
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import javax.validation.ConstraintViolation;
 import javax.validation.Validator;
@@ -9,6 +11,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ResponseStatusException;
+
+import com.todoteg.dto.ValidacionDTO;
+import com.todoteg.exception.ValidacionException;
 
 import reactor.core.publisher.Mono;
 
@@ -30,7 +35,15 @@ public class RequestValidator {
 			// si no existen violaciones se devuelve el objeto tal y como esta
 			return Mono.just(obj);
 		}
+		
+		List<ValidacionDTO> erroresDetallados = violations.stream()
+				.map(violation -> new ValidacionDTO(
+					violation.getPropertyPath().toString(),
+					violation.getMessage()
+				))
+				.collect(Collectors.toList());
+		
 		// si es que hay violaciones retornamos un bad request 
-		return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST));
+		return Mono.error(new ValidacionException("VALIDACIÓN FALLIDA, REVISA LOS CAMPOS", erroresDetallados));
 	}
 }

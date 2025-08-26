@@ -24,6 +24,9 @@ public class AuthenticationManager implements ReactiveAuthenticationManager{
 	public Mono<Authentication> authenticate(Authentication authentication) {
 		String token = authentication.getCredentials().toString(); // Recupera el token
 		
+		//System.out.println(authentication.getPrincipal());
+		//System.out.println(authentication.getCredentials());
+		
 		String usuario;
 		try {
 			usuario = jwtUtil.getUsernameFromToken(token); // Obtengo en Usuario logeado a partir de su token

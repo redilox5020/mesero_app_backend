@@ -52,6 +52,12 @@ public class WebExceptionHandler extends AbstractErrorWebExceptionHandler {
 		// se extrae la excepcion a partir del request recibido
 		// getErrorAttributes : Recibe el request solicitado y lo que se quiere extraer. en este caso el bloque de errores
 		Map<String, Object> errorGeneral = getErrorAttributes(request, ErrorAttributeOptions.defaults()); // devuelve un mapa con la informacion de los errores presentados en el request
+		
+		Throwable error = getError(request);
+		if(error instanceof ValidacionException) {
+			return handleValidationException((ValidacionException) error);
+		}
+		
 		Map<String, Object> mapException = new HashMap<>(); // Mapa propio para personalizar los errores
 		
 		// var en java infiere el tipo de dato de la variable, no se puede cambiar el tipo de dato
@@ -84,6 +90,19 @@ public class WebExceptionHandler extends AbstractErrorWebExceptionHandler {
 				.status(httpStatus) //500
 				.contentType(MediaType.APPLICATION_JSON)
 				.body(BodyInserters.fromValue(mapException));
+	}
+	
+	private Mono<ServerResponse> handleValidationException(ValidacionException validacionException){
+		
+		Map<String, Object> errorResponse = new HashMap<>();
+		errorResponse.put("status", "400");
+		errorResponse.put("exception", validacionException.getMessage().toUpperCase());
+		errorResponse.put("errores", validacionException.getErrores());
+		
+		return ServerResponse
+				.status(HttpStatus.BAD_REQUEST)
+				.contentType(MediaType.APPLICATION_JSON)
+				.body(BodyInserters.fromValue(errorResponse));
 	}
 
 }

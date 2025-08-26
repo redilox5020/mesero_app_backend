@@ -8,6 +8,7 @@ import java.net.URI;
 
 import javax.validation.Valid;
 
+import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +29,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.todoteg.dto.BuscarFacturaRequest;
 import com.todoteg.model.Factura;
 import com.todoteg.pagination.PageSupport;
 import com.todoteg.service.IFacturaService;
@@ -50,6 +52,16 @@ public class FacturaController {
 				.ok() //200
 				.contentType(MediaType.APPLICATION_JSON)
 				.body(fxPlatos));
+	}
+	
+	@PostMapping("/buscar")
+	public Mono<ResponseEntity<Flux<Factura>>> listarPorCliente(@RequestBody BuscarFacturaRequest request ){
+		ObjectId clienteId = new ObjectId(request.getIdCliente());
+		Flux<Factura> fxFactura = service.BuscarPorCliente(clienteId);
+		
+		return Mono.just(ResponseEntity.ok()
+								.contentType(MediaType.APPLICATION_JSON)
+								.body(fxFactura));
 	}
 	
 	@GetMapping("/{id}")
@@ -174,7 +186,7 @@ public class FacturaController {
 	
 		return monoReporte
 				.map(bytes -> ResponseEntity.ok()
-						.contentType(MediaType.APPLICATION_OCTET_STREAM) //APPLICATION_PDF
+						.contentType(MediaType.APPLICATION_PDF) //APPLICATION_PDF
 						.body(bytes)
 				).defaultIfEmpty(new ResponseEntity<byte[]>(HttpStatus.NO_CONTENT));
 	}
